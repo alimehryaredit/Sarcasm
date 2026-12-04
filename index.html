@@ -29,11 +29,22 @@ nav.solid{background:rgba(22,22,22,.78);backdrop-filter:blur(10px)}
 .links a:not(.cta)::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:100%;background:var(--ink);transform:scaleX(0);transform-origin:right;transition:transform .45s var(--ease)}
 .links a:not(.cta):hover::after,.links a.on::after{transform:scaleX(1);transform-origin:left}
 .cta{justify-self:end;text-decoration:none;background:var(--ink);color:var(--bg);padding:5px 10px;border-radius:12px;font-size:19px;line-height:1.4;font-weight:600;transition:transform .3s var(--ease)}.cta:hover{transform:translateY(-2px)}
+.burger{display:none;background:none;border:0;padding:10px 4px 10px 12px;margin-right:-4px;cursor:pointer;color:var(--ink);line-height:0}
+.burger span{display:block;width:24px;height:2px;background:currentColor;border-radius:2px;transition:transform .35s var(--ease),opacity .2s}
+.burger span+span{margin-top:6px}
+nav.open .burger span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+nav.open .burger span:nth-child(2){opacity:0}
+nav.open .burger span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
 @media(max-width:700px){
-  html{scroll-padding-top:92px}
-  nav{grid-template-columns:1fr auto;row-gap:2px;padding-top:10px;padding-bottom:8px}
+  html{scroll-padding-top:64px}
+  nav{grid-template-columns:1fr auto auto;column-gap:10px;padding-top:8px;padding-bottom:8px}
+  nav.open{background:rgba(22,22,22,.96)}
   .logo{grid-area:1/1}.cta{grid-area:1/2;font-size:15px;padding:3px 10px}
-  .links{grid-area:2/1/3/3;justify-content:space-between;gap:8px;font-size:13.5px}
+  .burger{display:block;grid-area:1/3}
+  .links{position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;font-size:18px;padding:4px clamp(16px,4vw,48px) 14px;background:rgba(22,22,22,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .3s,transform .3s var(--ease),visibility 0s .3s}
+  nav.open .links{opacity:1;visibility:visible;transform:none;transition:opacity .3s,transform .3s var(--ease)}
+  .links a{padding:13px 0;border-bottom:1px solid var(--line)}.links a:last-child{border-bottom:0}
+  .links a:not(.cta)::after{display:none}.links a.on{font-weight:600}
 }
 #bar{position:fixed;top:0;left:0;height:2px;width:100%;background:var(--ink);transform:scaleX(0);transform-origin:left;z-index:30}
 
@@ -135,7 +146,7 @@ footer small{color:var(--mute);font-size:12px}
 </head>
 <body>
 <div id="bar"></div>
-<nav id="nav"><a class="logo" href="#home" id="logo"></a><div class="links" id="links"></div><a class="cta" href="#contact">Contact</a></nav>
+<nav id="nav"><a class="logo" href="#home" id="logo"></a><div class="links" id="links"></div><a class="cta" href="#contact">Contact</a><button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="links"><span></span><span></span><span></span></button></nav>
 <div id="app"></div>
 <div id="lb" role="dialog" aria-label="Image viewer"><button class="x" aria-label="Close">×</button><button class="p" aria-label="Previous">‹</button><img alt=""><button class="n" aria-label="Next">›</button></div>
 
@@ -156,7 +167,7 @@ const FILM = {
   logline: "A Young Woman Trapped In The Monotony Of Her Daily Routine Is Suddenly Pulled Out Of It By a Piece Of News That Changes Everything.",
   synopsis: [],
   videos: [
-    { label: "Trailer", type: "vimeo", id: "1239216847", h: "ed071b60e4", cover: "assets/trailer-cover.jpg" }
+    { label: "Trailer", type: "youtube", id: "uxyKHrZ0rFE", cover: "assets/trailer-cover.jpg" }
   ],
   festivals: [
     { year: 2026, name: "Accolade Global Film Competition", result: "Award of Recognition", win: true },
@@ -248,7 +259,13 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 $$(".Crew article,#tag").forEach(el=>io.observe(el));
 const io0=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io0.unobserve(e.target)}}),{threshold:0});
 $$(".gal").forEach(el=>io0.observe(el));
-const navEl=$("#nav"),bar=$("#bar"),bg=$("#bg"),secs=$$("section,header"),lnk=$$(".links a:not(.cta)");let tick=false;
+const navEl=$("#nav"),burger=$("#burger"),setMenu=o=>{navEl.classList.toggle("open",o);burger.setAttribute("aria-expanded",o)};
+burger.onclick=e=>{e.stopPropagation();setMenu(!navEl.classList.contains("open"))};
+$$("#links a").forEach(a=>a.addEventListener("click",()=>setMenu(false)));
+addEventListener("click",e=>{if(!navEl.contains(e.target))setMenu(false)});
+addEventListener("keydown",e=>{if(e.key==="Escape")setMenu(false)});
+matchMedia("(min-width:701px)").addEventListener("change",e=>{if(e.matches)setMenu(false)});
+const bar=$("#bar"),bg=$("#bg"),secs=$$("section,header"),lnk=$$(".links a:not(.cta)");let tick=false;
 if(F.backdropMobile&&matchMedia("(max-width:700px)").matches){const t=new Image();t.onload=()=>{bg.innerHTML="";bg.appendChild(t)};t.alt="";t.src=F.backdropMobile}
 function onScroll(){
   const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;
