@@ -98,7 +98,7 @@ nav.open .burger span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
 /* festivals */
 .fest{list-style:none;padding:0}
 .fest li{display:grid;grid-template-columns:70px 1fr auto;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);align-items:baseline;transition:padding .4s var(--ease)}
-.fest li:hover{padding-left:10px}.fest .y{color:var(--mute);font-size:16px}.fest .n{font:700 17px var(--serif)}
+.fest li:hover{padding-left:10px}.fest .y{color:var(--mute);font-size:16px}.fest .n{font:700 17px var(--serif)}.fest .n a{text-decoration:none;transition:opacity .3s}.fest .n a:hover{opacity:.65;text-decoration:underline;text-underline-offset:4px}
 .fest small{display:block;font:300 13px var(--sans);color:var(--mute)}.fest .r{font-size:16px;text-align:right}
 .fest .win .r{font-weight:600;border:1px solid var(--ink);padding:3px 12px;border-radius:30px}
 @media(max-width:600px){.fest li{grid-template-columns:50px 1fr}.fest .r{grid-column:2;text-align:left}}
@@ -170,9 +170,9 @@ const FILM = {
     { label: "Trailer", type: "file", src: "assets/trailer.mp4", cover: "assets/trailer-cover.jpg" }
   ],
   festivals: [
-    { name: "Cannes World Film Festival", result: "Nominee" },
-    { name: "Best Short Competition", result: "Winner", win: true },
-    { name: "Accolade Global Film Competition", result: "Winner", win: true },
+    { name: "Cannes World Film Festival", result: "Nominee", url: "https://www.world-film-festival.com/en/nominees-december-2026-world-film-festival-in-cannes/" },
+    { name: "Best Short Competition", result: "Winner", win: true, url: "https://bestshorts.net/award-of-recognition-december-2026/" },
+    { name: "Accolade Global Film Competition", result: "Winner", win: true, url: "https://accoladecompetition.org/awards-of-recognition-november-2026/" },
     { name: "The Day Job Film Club", result: "Official Selection" }
   ],
   /* [role, name, optional photo path]. Default photo = assets/Crew/<name-with-dashes>.jpg
@@ -226,7 +226,7 @@ ${has.story?`<section id="story"><div class="wrap story"><div>
   <div class="poster"><figure><div class="frame"><button class="card" data-lb aria-label="Open poster"><div class="ph"><b>Poster</b><span>${F.poster}</span></div><img src="${F.poster}" alt="Poster of ${F.title}" onerror="this.remove()"></button></div><figcaption class="lbl">Poster</figcaption></figure></div></div></section>`:""}
 ${has.Trailer?`<section id="Trailer"><div class="wrap"><h2>Trailer</h2>
   <div class="vgrid">${vids.map((v,i)=>`<figure><div class="player card" data-v="${i}"></div><figcaption class="lbl">${v.label}</figcaption></figure>`).join("")}</div></div></section>`:""}
-${has.fest?`<section id="festivals"><div class="wrap"><h2>Festivals</h2><ul class="fest">${fests.map(x=>`<li class="${x.win?"win":""}"><span class="y">${x.year||""}</span><span class="n">${x.name}${x.city?`<small>${x.city}</small>`:""}</span><span class="r">${x.result||""}</span></li>`).join("")}</ul></div></section>`:""}
+${has.fest?`<section id="festivals"><div class="wrap"><h2>Festivals</h2><ul class="fest">${fests.map(x=>`<li class="${x.win?"win":""}"><span class="y">${x.year||""}</span><span class="n">${x.url?`<a href="${x.url}" target="_blank" rel="noopener noreferrer">${x.name}</a>`:x.name}${x.city?`<small>${x.city}</small>`:""}</span><span class="r">${x.result||""}</span></li>`).join("")}</ul></div></section>`:""}
 ${has.gal?`<section id="gallery"><div class="wrap"><h2>Behind The Scenes</h2><div class="gal">${gal.map((g,i)=>`<button class="card" data-lb style="--i:${i%3}" aria-label="Open image ${i+1}"><div class="ph"><b>BTS ${String(i+1).padStart(2,"0")}</b><span>${g}</span></div><img loading="lazy" src="${g}" alt="${F.title} – behind the scenes ${i+1}" onerror="this.remove()"></button>`).join("")}</div></div></section>`:""}
 ${has.Crew?`<section id="Crew"><div class="wrap"><h2>Cast &amp; Crew</h2><div class="Crew">${Crew.map((c,i)=>`<article style="--i:${i%4}"><div class="av"><span>${ini(c[1])}</span><img loading="lazy" src="${c[2]||"assets/Crew/"+slug(c[1])+".jpg"}" alt="${c[1]}" onload="this.parentNode.classList.add('has')" onerror="this.remove()"></div><h4>${c[1]}</h4><p>${c[0]}</p></article>`).join("")}</div></div></section>`:""}
 <section class="end" id="contact"><p class="tag" id="tag">${words(F.closing)}</p>
