@@ -5,17 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Film Title – A short film by Ali Mehryar</title>
 <meta name="description" content="Official website of the short film by Ali Mehryar.">
+<link rel="preload" href="assets/fonts/Cinemair-DORLD.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,800;1,500&family=Manrope:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
-@font-face{font-family:"Cinemair";src:url("assets/fonts/Cinemair-DORLD.ttf") format("truetype");font-display:swap}
+@font-face{font-family:"Cinemair";src:url("assets/fonts/Cinemair-DORLD.woff2") format("woff2"),url("assets/fonts/Cinemair-DORLD.ttf") format("truetype");font-display:swap}
 :root{--bg:#161616;--ink:#f1f0ec;--mute:#9b9a96;--line:#3a3a38;--serif:"Playfair Display",Georgia,serif;--sans:"Manrope",system-ui,sans-serif;--ease:cubic-bezier(.2,.7,.1,1)}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;scroll-padding-top:70px}
 body{background:var(--bg);color:var(--ink);font:300 15px/1.75 var(--sans);overflow-x:hidden}
 a{color:inherit}:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 img{display:block;width:100%;height:100%;object-fit:cover}
+.bg picture{display:block;width:100%;height:100%}
 .wrap{max-width:1240px;margin:auto}
 section{padding:clamp(70px,11vw,140px) clamp(16px,4vw,48px)}
 h2{font:800 clamp(28px,4vw,46px)/1.1 var(--serif);margin-bottom:34px}
@@ -202,6 +204,12 @@ const ICON={
   instagram:`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".7" fill="currentColor" stroke="none"/></svg>`,
   email:`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>`
 };
+/* hero image: if the -mobile.jpg file is missing, fall back to the normal image (same helper as the portfolio) */
+function picFallback(img){
+  const src=img.getAttribute("src"),so=img.parentNode.querySelector&&img.parentNode.querySelector("source");
+  if(so){so.remove();img.onerror=function(){this.remove()};img.removeAttribute("src");img.src=src}
+  else img.remove();
+}
 const F=FILM,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const vids=F.videos||[],fests=F.festivals||[],Crew=(F.Crew||[]).filter(c=>c[1]),gal=F.gallery||[];
 const has={story:F.logline||(F.synopsis||[]).length,Trailer:vids.length,fest:fests.length,gal:gal.length,Crew:Crew.length};
@@ -216,19 +224,19 @@ const words=s=>s.split(" ").map((w,i)=>w[0]=="*"?`<span class="em" style="--i:${
 
 $("#app").innerHTML=`
 <header class="hero" id="home">
-  <div class="bg" id="bg"><img src="${F.backdrop}" alt="" onerror="this.remove()"></div>
+  <div class="bg" id="bg"><picture>${F.backdropMobile?`<source media="(max-width:700px)" srcset="${F.backdropMobile}">`:""}<img src="${F.backdrop}" alt="" fetchpriority="high" decoding="async" onerror="picFallback(this)"></picture></div>
   <div class="hero-in"><p class="pre">${F.pre}</p><h1 aria-label="${F.title}">${F.logotype?`<img class="logotype" src="${F.logotype}" alt="${F.title}">`:chars(F.title)}</h1>${F.tagline?`<p class="tl">${F.tagline}</p>`:""}</div>
   <div class="scroll" aria-hidden="true"></div>
 </header>
 ${has.story?`<section id="story"><div class="wrap story"><div>
   <h2>Story</h2>${F.logline?`<p class="lg">${F.logline}</p>`:""}${(F.synopsis||[]).map(p=>`<p>${p}</p>`).join("")}
   <div class="meta">${meta.map(m=>`<span>${m[0]} <b>${m[1]}</b></span>`).join("")}</div></div>
-  <div class="poster"><figure><div class="frame"><button class="card" data-lb aria-label="Open poster"><div class="ph"><b>Poster</b><span>${F.poster}</span></div><img src="${F.poster}" alt="Poster of ${F.title}" onerror="this.remove()"></button></div><figcaption class="lbl">Poster</figcaption></figure></div></div></section>`:""}
+  <div class="poster"><figure><div class="frame"><button class="card" data-lb aria-label="Open poster"><div class="ph"><b>Poster</b><span>${F.poster}</span></div><img loading="lazy" decoding="async" src="${F.poster}" alt="Poster of ${F.title}" onerror="this.remove()"></button></div><figcaption class="lbl">Poster</figcaption></figure></div></div></section>`:""}
 ${has.Trailer?`<section id="Trailer"><div class="wrap"><h2>Trailer</h2>
   <div class="vgrid">${vids.map((v,i)=>`<figure><div class="player card" data-v="${i}"></div><figcaption class="lbl">${v.label}</figcaption></figure>`).join("")}</div></div></section>`:""}
 ${has.fest?`<section id="festivals"><div class="wrap"><h2>Festivals</h2><ul class="fest">${fests.map(x=>`<li class="${x.win?"win":""}"><span class="y">${x.year||""}</span><span class="n">${x.url?`<a href="${x.url}" target="_blank" rel="noopener noreferrer">${x.name}</a>`:x.name}${x.city?`<small>${x.city}</small>`:""}</span><span class="r">${x.result||""}</span></li>`).join("")}</ul></div></section>`:""}
-${has.gal?`<section id="gallery"><div class="wrap"><h2>Behind The Scenes</h2><div class="gal">${gal.map((g,i)=>`<button class="card" data-lb style="--i:${i%3}" aria-label="Open image ${i+1}"><div class="ph"><b>BTS ${String(i+1).padStart(2,"0")}</b><span>${g}</span></div><img loading="lazy" src="${g}" alt="${F.title} – behind the scenes ${i+1}" onerror="this.remove()"></button>`).join("")}</div></div></section>`:""}
-${has.Crew?`<section id="Crew"><div class="wrap"><h2>Cast &amp; Crew</h2><div class="Crew">${Crew.map((c,i)=>`<article style="--i:${i%4}"><div class="av"><span>${ini(c[1])}</span><img loading="lazy" src="${c[2]||"assets/Crew/"+slug(c[1])+".jpg"}" alt="${c[1]}" onload="this.parentNode.classList.add('has')" onerror="this.remove()"></div><h4>${c[1]}</h4><p>${c[0]}</p></article>`).join("")}</div></div></section>`:""}
+${has.gal?`<section id="gallery"><div class="wrap"><h2>Behind The Scenes</h2><div class="gal">${gal.map((g,i)=>`<button class="card" data-lb style="--i:${i%3}" aria-label="Open image ${i+1}"><div class="ph"><b>BTS ${String(i+1).padStart(2,"0")}</b><span>${g}</span></div><img loading="lazy" decoding="async" src="${g}" alt="${F.title} – behind the scenes ${i+1}" onerror="this.remove()"></button>`).join("")}</div></div></section>`:""}
+${has.Crew?`<section id="Crew"><div class="wrap"><h2>Cast &amp; Crew</h2><div class="Crew">${Crew.map((c,i)=>`<article style="--i:${i%4}"><div class="av"><span>${ini(c[1])}</span><img loading="lazy" decoding="async" src="${c[2]||"assets/Crew/"+slug(c[1])+".jpg"}" alt="${c[1]}" onload="this.parentNode.classList.add('has')" onerror="this.remove()"></div><h4>${c[1]}</h4><p>${c[0]}</p></article>`).join("")}</div></div></section>`:""}
 <section class="end" id="contact"><p class="tag" id="tag">${words(F.closing)}</p>
   <div class="social">${(F.contact||[]).map(c=>`<a href="${c[1]}"${c[1].startsWith("mailto:")?"":` target="_blank" rel="noopener"`} aria-label="${c[0]}">${ICON[c[2]]||""}<span class="social-label">${c[0]}</span></a>`).join("")}</div>
   <footer><small>A film by Ali Mehryar · Website designed by Ali Mehryar</small></footer></section>`;
@@ -238,10 +246,10 @@ const lg=$(".logotype");if(lg)lg.onerror=()=>{$(".hero h1").innerHTML=chars(F.ti
 /* video cards: cover first, player loads on click */
 const embed=v=>v.type==="youtube"?`<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0" allow="autoplay;fullscreen;picture-in-picture" allowfullscreen title="${v.label}"></iframe>`
   :v.type==="vimeo"?`<iframe src="https://player.vimeo.com/video/${v.id}?${v.h?`h=${v.h}&`:""}autoplay=1" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay;fullscreen;picture-in-picture;clipboard-write;encrypted-media;web-share" allowfullscreen title="${v.label}"></iframe>`
-  :`<video src="${v.src}" controls autoplay playsinline></video>`;
+  :`<video src="${v.src}"${v.cover?` poster="${v.cover}"`:""} controls autoplay playsinline preload="metadata"></video>`;
 $$("[data-v]").forEach(box=>{
   const v=vids[+box.dataset.v],t=v.cover||(v.type==="youtube"&&v.id?`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`:"");
-  box.innerHTML=`<button class="play" aria-label="Play ${v.label}"><div class="ph"><b>${v.label}</b><span>${v.cover||"cover image"}</span></div>${t?`<img src="${t}" alt="" onerror="this.remove()">`:""}<i></i></button>`;
+  box.innerHTML=`<button class="play" aria-label="Play ${v.label}"><div class="ph"><b>${v.label}</b><span>${v.cover||"cover image"}</span></div>${t?`<img loading="lazy" decoding="async" src="${t}" alt="" onerror="this.remove()">`:""}<i></i></button>`;
   $(".play",box).onclick=()=>{if(v.id||v.src)box.innerHTML=embed(v)};
 });
 
@@ -266,7 +274,6 @@ addEventListener("click",e=>{if(!navEl.contains(e.target))setMenu(false)});
 addEventListener("keydown",e=>{if(e.key==="Escape")setMenu(false)});
 matchMedia("(min-width:701px)").addEventListener("change",e=>{if(e.matches)setMenu(false)});
 const bar=$("#bar"),bg=$("#bg"),secs=$$("section,header"),lnk=$$(".links a:not(.cta)");let tick=false;
-if(F.backdropMobile&&matchMedia("(max-width:700px)").matches){const t=new Image();t.onload=()=>{bg.innerHTML="";bg.appendChild(t)};t.alt="";t.src=F.backdropMobile}
 function onScroll(){
   const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;
   navEl.classList.toggle("solid",y>50);bar.style.transform=`scaleX(${h>0?y/h:0})`;
