@@ -177,8 +177,8 @@ const FILM = {
     { name: "Accolade Global Film Competition", result: "Winner", win: true, url: "https://accoladecompetition.org/awards-of-recognition-november-2026/" },
     { name: "The Day Job Film Club", result: "Official Selection" }
   ],
-  /* [role, name, optional photo path]. Default photo = assets/Crew/<name-with-dashes>.jpg
-     e.g. assets/Crew/dorsa-hakim-elahi.jpg  — drop the file in and it appears in the circle. */
+  /* [role, name, optional photo path]. Default photo = assets/crew/<name-with-dashes>.jpg (assets/Crew also works)
+     e.g. assets/crew/dorsa-hakim-elahi.jpg  — drop the file in and it appears in the circle. */
   Crew: [
     ["Director", "Ali Mehryar"],
     ["Cast", "Dorsa Hakim Elahi"],
@@ -210,6 +210,10 @@ function picFallback(img){
   if(so){so.remove();img.onerror=function(){this.remove()};img.removeAttribute("src");img.src=src}
   else img.remove();
 }
+/* crew photos: the server is case-sensitive, so if the first path fails try assets/crew, assets/Crew and other extensions before giving up */
+function nextCrew(im){
+  if(!im._c){im._c=[];for(const d of ["assets/crew/","assets/Crew/"])for(const e of ["jpg","jpeg","png","webp","JPG","JPEG","PNG"])im._c.push(d+im.dataset.slug+"."+e);im._k=-1}
+  im._k++;if(im._k<im._c.length)im.src=im._c[im._k];else im.remove()}
 const F=FILM,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const vids=F.videos||[],fests=F.festivals||[],Crew=(F.Crew||[]).filter(c=>c[1]),gal=F.gallery||[];
 const has={story:F.logline||(F.synopsis||[]).length,Trailer:vids.length,fest:fests.length,gal:gal.length,Crew:Crew.length};
@@ -236,7 +240,7 @@ ${has.Trailer?`<section id="Trailer"><div class="wrap"><h2>Trailer</h2>
   <div class="vgrid">${vids.map((v,i)=>`<figure><div class="player card" data-v="${i}"></div><figcaption class="lbl">${v.label}</figcaption></figure>`).join("")}</div></div></section>`:""}
 ${has.fest?`<section id="festivals"><div class="wrap"><h2>Festivals</h2><ul class="fest">${fests.map(x=>`<li class="${x.win?"win":""}"><span class="y">${x.year||""}</span><span class="n">${x.url?`<a href="${x.url}" target="_blank" rel="noopener noreferrer">${x.name}</a>`:x.name}${x.city?`<small>${x.city}</small>`:""}</span><span class="r">${x.result||""}</span></li>`).join("")}</ul></div></section>`:""}
 ${has.gal?`<section id="gallery"><div class="wrap"><h2>Behind The Scenes</h2><div class="gal">${gal.map((g,i)=>`<button class="card" data-lb style="--i:${i%3}" aria-label="Open image ${i+1}"><div class="ph"><b>BTS ${String(i+1).padStart(2,"0")}</b><span>${g}</span></div><img loading="lazy" decoding="async" src="${g}" alt="${F.title} – behind the scenes ${i+1}" onerror="this.remove()"></button>`).join("")}</div></div></section>`:""}
-${has.Crew?`<section id="Crew"><div class="wrap"><h2>Cast &amp; Crew</h2><div class="Crew">${Crew.map((c,i)=>`<article style="--i:${i%4}"><div class="av"><span>${ini(c[1])}</span><img loading="lazy" decoding="async" src="${c[2]||"assets/Crew/"+slug(c[1])+".jpg"}" alt="${c[1]}" onload="this.parentNode.classList.add('has')" onerror="this.remove()"></div><h4>${c[1]}</h4><p>${c[0]}</p></article>`).join("")}</div></div></section>`:""}
+${has.Crew?`<section id="Crew"><div class="wrap"><h2>Cast &amp; Crew</h2><div class="Crew">${Crew.map((c,i)=>`<article style="--i:${i%4}"><div class="av"><span>${ini(c[1])}</span><img loading="lazy" decoding="async" data-slug="${slug(c[1])}" src="${c[2]||"assets/crew/"+slug(c[1])+".jpg"}" alt="${c[1]}" onload="this.parentNode.classList.add('has')" onerror="nextCrew(this)"></div><h4>${c[1]}</h4><p>${c[0]}</p></article>`).join("")}</div></div></section>`:""}
 <section class="end" id="contact"><p class="tag" id="tag">${words(F.closing)}</p>
   <div class="social">${(F.contact||[]).map(c=>`<a href="${c[1]}"${c[1].startsWith("mailto:")?"":` target="_blank" rel="noopener"`} aria-label="${c[0]}">${ICON[c[2]]||""}<span class="social-label">${c[0]}</span></a>`).join("")}</div>
   <footer><small>A film by Ali Mehryar · Website designed by Ali Mehryar</small></footer></section>`;
